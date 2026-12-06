@@ -30,6 +30,8 @@ claude plugin install youtube-analyze@youtube-analyze
 
 Обновление: `claude plugin marketplace update youtube-analyze`. Удаление: `claude plugin uninstall youtube-analyze@youtube-analyze`.
 
+**OpenCode.** Скилл работает и там: скопируй папку `plugins/youtube-analyze/skills/youtube-analyze` в `~/.config/opencode/skills/` и запусти OpenCode заново. Команды `/youtube-analyze` и обычные слова работают так же.
+
 ## Что нужно заранее
 
 Для чтения данных YouTube скиллу нужен MCP-сервер и бесплатный ключ YouTube Data API v3. Node.js 18+ должен быть установлен (`node -v`).
@@ -68,7 +70,7 @@ claude mcp add youtube --transport stdio --scope user -e YOUTUBE_API_KEY=ВСТ�
 
 Квота ключа — 10 000 единиц в сутки, скилл расходует её экономно и предупреждает, если вызов дорогой.
 
-**Про прошлые диалоги.** Для режима идей скилл читает память и твои сообщения из прошлых сессий Claude Code (`~/.claude/projects/`) прямо на твоём компьютере. Скрипт только читает, в сеть ничего не отправляет и вырезает похожее на ключи и пароли. Для запуска нужен Python 3.
+**Про прошлые диалоги.** Для режима идей скилл читает память и твои сообщения из прошлых сессий Claude Code (`~/.claude/projects/`), а в OpenCode — память из `~/.config/opencode/memory/` и `AGENTS.md`, прямо на твоём компьютере. Скрипт только читает, в сеть ничего не отправляет и вырезает похожее на ключи и пароли. Для запуска нужен Python 3.
 
 ## Как устроено
 
@@ -78,7 +80,7 @@ youtube-analyze/
 └─ plugins/youtube-analyze/
    └─ skills/youtube-analyze/
       ├─ SKILL.md                             порядок работы: подключение, сбор, анализ, выдача
-      ├─ scripts/context_scan.py              собирает контекст автора из памяти и прошлых диалогов Claude Code
+      ├─ scripts/context_scan.py              собирает контекст автора из памяти и прошлых диалогов Claude Code и OpenCode
       └─ NOTICE.md                            благодарности открытым проектам, на идеях которых он построен
 ```
 

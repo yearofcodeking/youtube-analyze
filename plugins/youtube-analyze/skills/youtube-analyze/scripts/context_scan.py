@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Собирает контекст автора из Claude Code на этом компьютере: память и его прошлые сообщения.
+"""Собирает контекст автора из Claude Code и OpenCode на этом компьютере: память и его прошлые сообщения.
 
 Только чтение, ничего не отправляет в сеть. Вывод — markdown в stdout.
 Запуск: python3 context_scan.py [--days 120] [--limit 60] [--chars 350] [--words "ютуб,ролик"]
@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path.home() / ".claude"
 PROJECTS = ROOT / "projects"
+OPENCODE = Path.home() / ".config" / "opencode"
 
 # Слова, по которым сообщение считается полезным для идей роликов
 WORDS = ("youtube", "ютуб", "канал", "ролик", "видео", "шортс", "shorts", "рилс", "превью", "просмотр",
@@ -57,10 +58,12 @@ def main():
     words = WORDS + tuple(w.strip().lower() for w in a.words.split(",") if w.strip())
     since = datetime.now(timezone.utc) - timedelta(days=a.days)
 
-    print("# Контекст автора из Claude Code\n")
+    print("# Контекст автора из Claude Code и OpenCode\n")
     print("## Память\n")
     found = False
-    for idx in sorted(PROJECTS.glob("*/memory/MEMORY.md")) + [ROOT / "CLAUDE.md"]:
+    indexes = (sorted(PROJECTS.glob("*/memory/MEMORY.md"))
+               + [ROOT / "CLAUDE.md", OPENCODE / "memory" / "MEMORY.md", OPENCODE / "AGENTS.md"])
+    for idx in indexes:
         if idx.is_file() and idx.stat().st_size:
             found = True
             lines = idx.read_text(encoding="utf-8", errors="replace").splitlines()[:80]
@@ -102,7 +105,7 @@ def main():
     # Сначала самые насыщенные по теме, внутри — свежие
     hits.sort(key=lambda h: (h[0] >= 3, h[1]), reverse=True)
     top = sorted(hits[:a.limit], key=lambda h: h[1], reverse=True)
-    print(f"## Прошлые сообщения автора ({len(top)} из {len(hits)} подходящих, за {a.days} дней)\n")
+    print(f"## Прошлые сообщения автора из сессий Claude ({len(top)} из {len(hits)} подходящих, за {a.days} дней)\n")
     for _, ts, proj, text in top:
         cut = text if len(text) <= a.chars else text[:a.chars].rsplit(" ", 1)[0] + " …"
         print(f"- {ts[:10]} · {proj}: {cut}")
